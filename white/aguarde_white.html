@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Por favor, aguarde</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #1a1a1a;
+        }
+
+        .screen {
+            width: 390px;
+            height: 720px;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .big-text {
+            position: absolute;
+            top: 100px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 140px;
+            font-weight: 700;
+            line-height: 0.8;
+            opacity: 0.03;
+            pointer-events: none;
+            white-space: nowrap;
+            color: #1a1a1a;
+        }
+
+        .circle-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Top bar com logo */
+        .top {
+            position: absolute;
+            top: 32px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            z-index: 2;
+        }
+        .top img {
+            margin: 0;
+            padding: 0;
+            display: block;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .clock-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 60px;
+        }
+
+        /* Animação de pulsação do relógio completo */
+        .clock-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            animation: clockBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes clockBounce {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            15% {
+                transform: translate(-50%, -50%) scale(1.02);
+            }
+            30% {
+                transform: translate(-50%, -50%) scale(0.98);
+            }
+            45% {
+                transform: translate(-50%, -50%) scale(1.01);
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(0.99);
+            }
+            75% {
+                transform: translate(-50%, -50%) scale(1.005);
+            }
+        }
+
+        .clock-circle {
+            width: 140px;
+            height: 140px;
+            background: #fafafa;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(46, 204, 113, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .clock-face {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .clock-tick {
+            position: absolute;
+            width: 2px;
+            height: 12px;
+            background: #27ae60;
+            border-radius: 1px;
+            left: 50%;
+            top: 50%;
+            transform-origin: center;
+            opacity: 0.8;
+        }
+
+        /* Posicionar os tracinhos em volta do relógio */
+        .clock-tick:nth-child(1) {
+            transform: translate(-50%, -50%) rotate(0deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(2) {
+            transform: translate(-50%, -50%) rotate(45deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(3) {
+            transform: translate(-50%, -50%) rotate(90deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(4) {
+            transform: translate(-50%, -50%) rotate(135deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(5) {
+            transform: translate(-50%, -50%) rotate(180deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(6) {
+            transform: translate(-50%, -50%) rotate(225deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(7) {
+            transform: translate(-50%, -50%) rotate(270deg) translateY(-58px);
+        }
+        .clock-tick:nth-child(8) {
+            transform: translate(-50%, -50%) rotate(315deg) translateY(-58px);
+        }
+
+        /* Animação de brilho pulsante no centro */
+        .clock-center {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #27ae60;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            animation: centerGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes centerGlow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(46, 204, 113, 0.6);
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(46, 204, 113, 0.9), 0 0 30px rgba(46, 204, 113, 0.6);
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        /* Ponteiros com animação de tremor sutil */
+        .clock-hand-hour {
+            position: absolute;
+            width: 4px;
+            height: 35px;
+            background: linear-gradient(to top, #27ae60, #2ecc71);
+            border-radius: 2px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -100%) rotate(0deg);
+            transform-origin: bottom center;
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+            animation: handTremor 3s ease-in-out infinite;
+        }
+
+        .clock-hand-minute {
+            position: absolute;
+            width: 3px;
+            height: 50px;
+            background: linear-gradient(to top, #2ecc71, #a8e6cf);
+            border-radius: 2px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -100%) rotate(90deg);
+            transform-origin: bottom center;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.3);
+            animation: handTremor 3s ease-in-out infinite 0.5s;
+        }
+
+        @keyframes handTremor {
+            0%, 100% {
+                transform: translate(-50%, -100%) rotate(var(--rotation, 0deg));
+            }
+            25% {
+                transform: translate(-50%, -100%) rotate(calc(var(--rotation, 0deg) + 0.5deg));
+            }
+            75% {
+                transform: translate(-50%, -100%) rotate(calc(var(--rotation, 0deg) - 0.5deg));
+            }
+        }
+
+        /* Anel externo pulsante */
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 2px solid rgba(46, 204, 113, 0.3);
+            animation: ringPulse 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes ringPulse {
+            0%, 100% {
+                width: 150px;
+                height: 150px;
+                opacity: 0.5;
+                border-width: 2px;
+            }
+            50% {
+                width: 170px;
+                height: 170px;
+                opacity: 0.2;
+                border-width: 3px;
+            }
+        }
+
+        .arrow-path {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            animation: rotatePath 3s linear infinite, arrowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes rotatePath {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% {
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .arrow-svg {
+            width: 200px;
+            height: 200px;
+        }
+
+        .arrow-circle {
+            fill: none;
+            stroke: #27ae60;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            filter: drop-shadow(0 0 8px rgba(46, 204, 113, 0.5));
+        }
+
+        .arrow-head {
+            fill: #27ae60;
+            filter: drop-shadow(0 0 6px rgba(46, 204, 113, 0.7));
+            animation: headPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes headPulse {
+            0%, 100% {
+                opacity: 0.9;
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+                transform-origin: center;
+            }
+        }
+
+        .message {
+            text-align: center;
+            position: relative;
+        }
+
+        .message-text {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+
+        .message-text span {
+            color: #27ae60;
+        }
+
+        .dots {
+            display: inline-block;
+            animation: dotPulse 1.5s infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 20% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* Efeito de ondas concêntricas */
+        .wave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid rgba(46, 204, 113, 0.2);
+            animation: waveExpand 3s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .wave:nth-child(1) {
+            animation-delay: 0s;
+        }
+        .wave:nth-child(2) {
+            animation-delay: 1s;
+        }
+        .wave:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        @keyframes waveExpand {
+            0% {
+                width: 140px;
+                height: 140px;
+                opacity: 0.6;
+            }
+            100% {
+                width: 220px;
+                height: 220px;
+                opacity: 0;
+            }
+        }
+    </style>
+    <base target="_blank">
+</head>
+<body>
+<div class="screen">
+    <div class="big-text" aria-hidden="true">WAIT</div>
+    <div class="circle-bg" aria-hidden="true"></div>
+
+    <!-- Logo no topo -->
+    <div class="top">
+        <img src="logo1.png" alt="goodpartner" style="height:31px; object-fit:contain;"/>
+    </div>
+
+    <div class="content">
+        <div class="clock-container" aria-hidden="true">
+            <!-- Ondas concêntricas -->
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="wave"></div>
+
+            <!-- Anel pulsante externo -->
+            <div class="pulse-ring"></div>
+
+            <!-- Seta rotativa -->
+            <div class="arrow-path">
+                <svg class="arrow-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <path class="arrow-circle"
+                          d="M 100 30 A 70 70 0 1 1 99.9 30"
+                          stroke-dasharray="440"
+                          stroke-dashoffset="110"/>
+                    <path class="arrow-head"
+                          d="M 100 28 L 108 38 L 92 38 Z"/>
+                </svg>
+            </div>
+
+            <!-- Relógio com pulsação -->
+            <div class="clock-pulse">
+                <div class="clock-circle">
+                    <div class="clock-face">
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-tick"></div>
+                        <div class="clock-hand-hour" style="--rotation: 0deg"></div>
+                        <div class="clock-hand-minute" style="--rotation: 90deg"></div>
+                        <div class="clock-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-text">Por favor,<br/><span>aguarde</span><span class="dots">...</span></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

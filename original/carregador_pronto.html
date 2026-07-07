@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carregador Pronto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    .screen {
+      width: 390px;
+      height: 720px;
+      background: #050505;
+      border: 1px solid #1a1a1a;
+      border-radius: 20px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+
+    .big-text {
+      position: absolute;
+      top: 80px; left: 0; right: 0;
+      text-align: center;
+      font-size: 120px;
+      font-weight: 700;
+      line-height: 0.8;
+      opacity: 0.02;
+      pointer-events: none;
+      white-space: nowrap;
+      color: #fff;
+    }
+
+    .circle-bg {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46,204,113,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header {
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+
+    .title span { color: #2ecc71; }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    /* ── Illustration ── */
+    .illustration-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      margin: 10px 0;
+    }
+
+    /* Scene wrapper — same proportions as the charger playground */
+    .charger-scene {
+      position: relative;
+      width: 310px;
+      height: 160px;
+    }
+
+    .scene-glow {
+      position: absolute;
+      right: 20px; top: 50%;
+      transform: translateY(-50%);
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(46,204,113,0.18) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100%{ opacity:.5; transform:translateY(-50%) scale(1); }
+      50%    { opacity:1;  transform:translateY(-50%) scale(1.12); }
+    }
+
+    .scene-bolt { position:absolute; fill:#c8f000; filter:drop-shadow(0 0 5px rgba(200,240,0,.7)); animation:floatBolt 2.5s ease-in-out infinite; }
+    .scene-bolt1 { top:10px; right:100px; }
+    .scene-bolt2 { bottom:10px; right:76px; animation-delay:1.2s; opacity:.6; }
+    @keyframes floatBolt { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    /* Car panel */
+    .car-panel {
+      position: absolute;
+      right: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 80px; height: 160px;
+      background: linear-gradient(160deg,#2a2a2a,#141414);
+      border-radius: 16px 0 0 16px;
+      border: 1px solid #3a3a3a;
+      box-shadow: -6px 0 28px rgba(0,0,0,.7), inset 1px 0 0 rgba(255,255,255,.04);
+    }
+    .car-panel::after {
+      content:''; position:absolute; top:0; bottom:0; left:10px;
+      width:1px; background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05),transparent);
+    }
+
+    .port-housing {
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      width:54px; height:54px;
+      background: radial-gradient(circle at 38% 32%, #2a2a2a, #080808);
+      border-radius:50%;
+      border:2px solid #3c3c3c;
+      box-shadow:0 0 0 4px #111, inset 0 4px 14px rgba(0,0,0,.95);
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    /* Connector animation — driven by JS after load */
+    .connector-anim {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: plugIn 3s cubic-bezier(.4,0,.2,1) infinite;
+    }
+    .cable-anim {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      animation: plugIn 3s cubic-bezier(.4,0,.2,1) infinite;
+    }
+
+    @keyframes plugIn {
+      0%   { left: 20px; }
+      45%  { left: 160px; }
+    
+      85%  { left: 176px; }
+      100% { left: 20px;  }
+    }
+
+    @keyframes sparkAnim {
+      0%,52%  { opacity:0; }
+      56%,64% { opacity:1; }
+      70%,100%{ opacity:0; }
+    }
+    @keyframes ledPulse {
+      0%,50%,100% { opacity:1; }
+      55%,65%     { opacity:0.2; }
+    }
+
+    /* ── Buttons ── */
+    .buttons-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .socket-btn {
+      background: #0d0d0d;
+      border: 1px solid #1a1a1a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+    .socket-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(46,204,113,0.05) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .socket-btn:hover { border-color: #2ecc71; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46,204,113,0.15); }
+    .socket-btn:hover::before { opacity: 1; }
+    .socket-btn:active { transform: translateY(0); }
+
+    .btn-number { color: #2ecc71; font-weight: 700; margin-right: 8px; }
+    .btn-label  { color: #999; font-size: 14px; letter-spacing: 0.5px; }
+
+    .btn-primary-cta {
+      background: #0d0d0d;
+      border: 1px solid #2ecc71;
+      border-radius: 12px;
+      padding: 20px 24px;
+      color: #2ecc71;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(46,204,113,0.08) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .btn-primary-cta:hover { background: #111; transform: translateY(-2px); box-shadow: 0 0 25px rgba(255, 255, 255,); }
+    .btn-primary-cta:hover::before { opacity: 1; }
+    .btn-primary-cta:active { transform: translateY(0); }
+
+    .secondary-buttons { display: flex; gap: 12px; }
+
+    .btn-secondary {
+      flex: 1;
+      background: #dc143c;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover { background: #ff1744; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(220,20,60,0.3); }
+    .btn-secondary:active { transform: translateY(0); }
+  </style>
+  <base target="_blank">
+</head>
+<body>
+  <div class="screen">
+    <div class="big-text" aria-hidden="true">READY</div>
+    <div class="circle-bg" aria-hidden="true"></div>
+
+    <div class="header">
+      <h1 class="title">Carregador<br/><span>pronto</span></h1>
+      <p class="subtitle">Ligue o carregador ao veículo</p>
+    </div>
+
+    <!-- ── Charger animation ── -->
+    <div class="illustration-container" aria-hidden="true">
+      <div class="charger-scene">
+        <div class="scene-glow"></div>
+
+        <svg class="scene-bolt scene-bolt1" width="13" height="20" viewBox="0 0 16 26"><path d="M10 0L0 15h6L4 26l12-17h-6z"/></svg>
+        <svg class="scene-bolt scene-bolt2" width="10" height="16" viewBox="0 0 12 20"><path d="M7 0L0 11h5L3 20l9-13H7z"/></svg>
+
+        <!-- Car panel -->
+        <div class="car-panel">
+          <div class="port-housing">
+            <svg width="40" height="40" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="24" fill="#0c0c0c" stroke="#333" stroke-width="1.5"/>
+              <circle cx="26" cy="26" r="18" fill="#080808" stroke="#222" stroke-width="1"/>
+              <circle cx="26" cy="11" r="3.5" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="26" cy="11" r="1.8" fill="#555"/>
+              <circle cx="14" cy="19" r="3.5" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="14" cy="19" r="1.8" fill="#555"/>
+              <circle cx="38" cy="19" r="3.5" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="38" cy="19" r="1.8" fill="#555"/>
+              <circle cx="14" cy="33" r="3.5" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="14" cy="33" r="1.8" fill="#555"/>
+              <circle cx="38" cy="33" r="3.5" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="38" cy="33" r="1.8" fill="#555"/>
+              <circle cx="26" cy="40" r="3" fill="#1a1a1a" stroke="#444" stroke-width="1"/><circle cx="26" cy="40" r="1.5" fill="#555"/>
+              <rect x="22" y="4" width="8" height="4" rx="2" fill="#111" stroke="#333" stroke-width="0.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cable -->
+        <div class="cable-anim">
+          <svg width="60" height="110" viewBox="0 0 80 140" style="position:absolute;left:-8px;top:-55px;">
+            <path d="M 65 70 C 45 70, 28 82, 20 104 C 12 126, 6 130, 0 136" fill="none" stroke="#1e1e1e" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 65 70 C 45 70, 28 82, 20 104 C 12 126, 6 130, 0 136" fill="none" stroke="#2a2a2a" stroke-width="9" stroke-linecap="round"/>
+            <path d="M 65 70 C 45 70, 28 82, 20 104 C 12 126, 6 130, 0 136" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Connector -->
+        <div class="connector-anim">
+          <svg width="100" height="76" viewBox="0 0 130 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#555555"/>
+                <stop offset="40%" stop-color="#3a3a3a"/>
+                <stop offset="100%" stop-color="#2a2a2a"/>
+              </linearGradient>
+              <linearGradient id="hdG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#4a4a4a"/>
+                <stop offset="100%" stop-color="#333333"/>
+              </linearGradient>
+              <linearGradient id="lG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c8f000"/>
+                <stop offset="100%" stop-color="#8ab800"/>
+              </linearGradient>
+              <filter id="gF"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="sS"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="rgba(0,0,0,0.6)"/></filter>
+            </defs>
+            <ellipse cx="8" cy="50" rx="8" ry="12" fill="#333333"/>
+            <path d="M 8 38 Q 20 20, 50 18 L 80 18 Q 95 18, 95 32 L 95 68 Q 95 82, 80 82 L 50 82 Q 20 80, 8 62 Z" fill="url(#hG)" filter="url(#sS)"/>
+            <path d="M 10 40 Q 22 24, 50 22 L 80 22 Q 92 22, 92 32" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-linecap="round"/>
+            <line x1="22" y1="30" x2="22" y2="70" stroke="rgba(255,255,255,0.1)" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="30" y1="26" x2="30" y2="74" stroke="rgba(255,255,255,0.1)" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="38" y1="23" x2="38" y2="77" stroke="rgba(255,255,255,0.1)" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="52" y="30" width="28" height="18" rx="3" fill="rgba(20,20,20,0.5)" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"/>
+            <polygon points="66,33 60,44 72,44" fill="none" stroke="rgba(255,200,0,0.4)" stroke-width="1.2"/>
+            <line x1="66" y1="36" x2="66" y2="41" stroke="rgba(255,200,0,0.4)" stroke-width="1"/>
+            <circle cx="66" cy="43" r="0.8" fill="rgba(255,200,0,0.4)"/>
+            <rect x="14" y="54" width="32" height="7" rx="3.5" fill="url(#lG)" filter="url(#gF)" style="animation:ledPulse 3s ease-in-out infinite"/>
+            <rect x="92" y="14" width="34" height="72" rx="8" fill="url(#hdG)"/>
+            <rect x="92" y="14" width="34" height="72" rx="8" fill="none" stroke="#666" stroke-width="1"/>
+            <circle cx="109" cy="50" r="26" fill="#2a2a2a" stroke="#555" stroke-width="1.5"/>
+            <circle cx="109" cy="50" r="20" fill="#1a1a1a" stroke="#444" stroke-width="1"/>
+            <circle cx="109" cy="33" r="4" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="109" cy="33" r="2" fill="#888"/>
+            <circle cx="96"  cy="42" r="4" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="96"  cy="42" r="2" fill="#888"/>
+            <circle cx="122" cy="42" r="4" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="122" cy="42" r="2" fill="#888"/>
+            <circle cx="96"  cy="58" r="4" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="96"  cy="58" r="2" fill="#888"/>
+            <circle cx="122" cy="58" r="4" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="122" cy="58" r="2" fill="#888"/>
+            <circle cx="109" cy="66" r="3.5" fill="#2a2a2a" stroke="#666" stroke-width="1.2"/><circle cx="109" cy="66" r="1.8" fill="#888"/>
+            <rect x="104" y="24" width="10" height="5" rx="2.5" fill="#1a1a1a" stroke="#555" stroke-width="0.5"/>
+            <g style="animation:sparkAnim 3s ease-in-out infinite">
+              <line x1="126" y1="42" x2="131" y2="37" stroke="#c8f000" stroke-width="2" stroke-linecap="round"/>
+              <line x1="128" y1="50" x2="134" y2="50" stroke="#c8f000" stroke-width="2" stroke-linecap="round"/>
+              <line x1="126" y1="58" x2="131" y2="63" stroke="#c8f000" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="129" cy="50" r="3" fill="rgba(200,240,0,0.3)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Buttons ── -->
+    <div class="buttons-container">
+      <button class="btn-primary-cta">Iniciar carga</button>
+      <div class="secondary-buttons">
+        <button class="btn-secondary">Cancelar</button>
+       
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('load', () => {
+      const scene = document.querySelector('.charger-scene');
+      const connectorAnim = document.querySelector('.connector-anim');
+      const cableAnim = document.querySelector('.cable-anim');
+
+      const sceneRect = scene.getBoundingClientRect();
+      const panel = document.querySelector('.car-panel');
+      const panelRect = panel.getBoundingClientRect();
+
+      // Port center x relative to scene
+      const portCenterX = (panelRect.left - sceneRect.left) + panelRect.width * 0.5;
+
+      // Connector SVG rendered width = 100px (viewBox 130, scaled to 100)
+      // Face of connector is at right edge = 100px from connector-wrap left
+      const connectorWidth = 100;
+      const pluggedLeft = portCenterX - connectorWidth;
+      const startLeft = 20;
+
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes plugIn {
+          0%   { left: ${startLeft}px; }
+          45%  { left: ${pluggedLeft - 12}px; }
+          55%  { left: ${pluggedLeft}px; }
+          62%  { left: ${pluggedLeft - 4}px; }
+          65%  { left: ${pluggedLeft}px; }
+          85%  { left: ${pluggedLeft}px; }
+          100% { left: ${startLeft}px; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      [connectorAnim, cableAnim].forEach(el => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+    });
+  </script>
+</body>
+</html>
